@@ -53,7 +53,7 @@ const hands=['ink','m','s'].map((color,i)=>{
  const weight=longHands?[8,5.5,3.5][i]:[6,4.5,3.5][i]
  const number=add(group,'g',{})
  const digits=[0,1].map(()=>add(number,'path',{}))
- return {group,weight,number,digits,end:longHands?[125,215,276][i]:[101,190,276][i],width:[44,32,24][i]}
+ return {group,weight,number,digits,end:[101,190,276][i],width:[44,32,24][i]}
 })
 if(longHands||classic)add(dial,'circle',{r:classic?11:6,fill:'var(--ink)'})
 if(classic)add(dial,'circle',{r:4,fill:'var(--paper)'})
@@ -79,15 +79,27 @@ function draw(d){
    })
    return
  }
- const start=longHands?[19,28,35][i]:[19,113,202][i]
+ const start=[19,113,202][i]
  group.setAttribute('transform','rotate('+a[i]+')')
  // Each glyph runs from the rim toward the hub, including below the horizontal.
  if(hands[i].key===v)return
  hands[i].key=v
- const gap=weight+(longHands?[9,11,10][i]:5)
+ if(longHands){
+   // Inset the same box on all four sides so the ones digits nest.
+   const inset=[0,8,13.75][i]
+   const w=38-2*inset
+   const base=18+inset,top=87-inset
+   const tip=[157,215,274][i]
+   const split=101+inset
+   digits[0].setAttribute('d',glyph(v[0],w,tip-split,weight))
+   digits[0].setAttribute('transform','translate('+(-w/2)+' '+(-tip)+')')
+   digits[1].setAttribute('d',glyph(v[1],w,top-base,weight))
+   digits[1].setAttribute('transform','translate('+(-w/2)+' '+(-top)+')')
+   return
+ }
+ const gap=weight+5
  const height=(end-start-weight-gap*(v.length-1))/v.length
- // Each inner pair of rails clears the preceding pair by 1.25 units per side.
- const w=longHands?[38,22,10.5][i]:Math.min(height*.56,width-weight)
+ const w=Math.min(height*.56,width-weight)
  number.setAttribute('transform','translate('+(-w/2)+' '+(-end+weight/2)+')')
  digits.forEach((path,k)=>{
    path.setAttribute('d',v[k]?glyph(v[k],w,height,weight):'')
