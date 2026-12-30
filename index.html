@@ -41,10 +41,10 @@ function glyph(n,w,h,weight){
 }
 const hands=['ink','m','s'].map((color,i)=>{
  const group=add(dial,'g',{fill:'var(--'+color+')'})
- const weight=[8,5,3.5][i]
+ const weight=[6,4.5,3.5][i]
  const number=add(group,'g',{})
  const digits=[0,1].map(()=>add(number,'path',{}))
- return {group,weight,number,digits,end:[123,207,276][i],width:[44,32,24][i]}
+ return {group,weight,number,digits,end:[101,190,276][i],width:[44,32,24][i]}
 })
 add(dial,'circle',{r:11,fill:'var(--ink)'})
 add(dial,'circle',{r:4,fill:'var(--paper)'})
@@ -56,14 +56,14 @@ function draw(d){
  const values=[String(h%12||12),pad(m),pad(s)]
  hands.forEach(({group,weight,number,digits,end,width},i)=>{
  const v=values[i]
- const start=19
+ const start=[19,113,202][i]
  group.setAttribute('transform','rotate('+a[i]+')')
  // Each glyph runs from the rim toward the hub, including below the horizontal.
  if(hands[i].key===v)return
  hands[i].key=v
  const gap=weight+5
  const height=(end-start-weight-gap*(v.length-1))/v.length
- const w=Math.min(height*.47,width-weight)
+ const w=Math.min(height*.56,width-weight)
  number.setAttribute('transform','translate('+(-w/2)+' '+(-end+weight/2)+')')
  digits.forEach((path,k)=>{
    path.setAttribute('d',v[k]?glyph(v[k],w,height,weight):'')
