@@ -36,9 +36,9 @@ for(let i=0;i<60;i++){
  add(dial,'path',{d:'M0 -310V'+(major?-284:-299),stroke:major?'var(--ink)':'var(--weak)','stroke-width':major?5:1.8,transform:'rotate('+i*6+')'})
 }
 // Seven-segment numerals. Coordinates follow the hand from tip to hub.
-function glyph(n,w,h,weight){
+function glyph(n,w,h,weight,offset=0){
  const on=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'][n]
- const r=weight/2,m=h/2,gap=weight*.19
+ const r=weight/2,m=h/2+offset,gap=longHands?1.05:weight*.19
  const bar=(x,y,length,vertical)=>{
   const a=gap,b=length-gap
   return [[a,0],[a+r,-r],[b-r,-r],[b,0],[b-r,r],[a+r,r]].map(([u,v],i)=>(i?'L':'M')+(x+(vertical?v:u))+' '+(y+(vertical?u:v))).join('')+'Z'
@@ -50,7 +50,7 @@ function glyph(n,w,h,weight){
 }
 const hands=['ink','m','s'].map((color,i)=>{
  const group=add(dial,'g',{fill:'var(--'+color+')'})
- const weight=longHands?[8,5.5,3.5][i]:[6,4.5,3.5][i]
+ const weight=longHands?[10,7.4,4][i]:[6,4.5,3.5][i]
  const number=add(group,'g',{})
  const digits=[0,1].map(()=>add(number,'path',{}))
  return {group,weight,number,digits,end:[101,190,276][i],width:[44,32,24][i]}
@@ -85,16 +85,15 @@ function draw(d){
  if(hands[i].key===v)return
  hands[i].key=v
  if(longHands){
-   // Inset the same box on all four sides so the ones digits nest.
-   const inset=[0,8,13.75][i]
-   const w=38-2*inset
-   const base=18+inset,top=87-inset
-   const tip=[157,215,274][i]
-   const split=101+inset
-   digits[0].setAttribute('d',glyph(v[0],w,tip-split,weight))
-   digits[0].setAttribute('transform','translate('+(-w/2)+' '+(-tip)+')')
-   digits[1].setAttribute('d',glyph(v[1],w,top-base,weight))
-   digits[1].setAttribute('transform','translate('+(-w/2)+' '+(-top)+')')
+   // Both digits use the same two centers on every hand.
+   const w=[60,42.6,31.2][i]
+   const height=56+w
+   const middle=[-9,-.3,5.4][i]
+   digits.forEach((path,k)=>{
+     const center=k===0?218:86
+     path.setAttribute('d',glyph(v[k],w,height,weight,middle))
+     path.setAttribute('transform','translate('+(-w/2)+' '+(-center-height/2)+')')
+   })
    return
  }
  const gap=weight+5
