@@ -45,7 +45,7 @@ function glyph(n,w,h,weight,offset=0){
  }
  const right=n==='1'&&!longHands?w/2:w
  const top=on.includes('a')?0:-r-gap,bottom=on.includes('d')?h:h+r+gap
- const segments={a:bar(0,0,w),b:bar(right,top,m-top,true),c:bar(right,m,bottom-m,true),d:bar(0,h,w),e:bar(0,m,m,true),f:bar(0,top,m-top,true),g:bar(0,m,w)}
+ const segments={a:bar(0,0,w),b:bar(right,top,m-top,true),c:bar(right,m,bottom-m,true),d:bar(0,h,w),e:bar(0,m,h-m,true),f:bar(0,top,m-top,true),g:bar(0,m,w)}
  return [...on].map(k=>segments[k]).join('')
 }
 const hands=['ink','m','s'].map((color,i)=>{
