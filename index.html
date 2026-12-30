@@ -57,7 +57,7 @@ const hands=['ink','m','s'].map((color,i)=>{
  }:{}))
  return {group,weight,number,digits,end:longHands?[135,207,276][i]:[101,190,276][i],width:[44,32,24][i]}
 })
-if(classic)add(dial,'circle',{r:11,fill:'var(--ink)'})
+if(longHands||classic)add(dial,'circle',{r:classic?11:8,fill:'var(--ink)'})
 if(classic)add(dial,'circle',{r:4,fill:'var(--paper)'})
 function draw(d){
  const h=d.getHours(),m=d.getMinutes(),s=d.getSeconds()
