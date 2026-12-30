@@ -50,10 +50,10 @@ function glyph(n,w,h,weight){
 }
 const hands=['ink','m','s'].map((color,i)=>{
  const group=add(dial,'g',{fill:'var(--'+color+')'})
- const weight=longHands?[7,4.8,3.2][i]:[6,4.5,3.5][i]
+ const weight=longHands?[8,5.5,3.5][i]:[6,4.5,3.5][i]
  const number=add(group,'g',{})
  const digits=[0,1].map(()=>add(number,'path',{}))
- return {group,weight,number,digits,end:longHands?[135,207,276][i]:[101,190,276][i],width:[44,32,24][i]}
+ return {group,weight,number,digits,end:longHands?[125,215,276][i]:[101,190,276][i],width:[44,32,24][i]}
 })
 if(longHands||classic)add(dial,'circle',{r:classic?11:6,fill:'var(--ink)'})
 if(classic)add(dial,'circle',{r:4,fill:'var(--paper)'})
@@ -79,14 +79,15 @@ function draw(d){
    })
    return
  }
- const start=longHands?[19,35,29][i]:[19,113,202][i]
+ const start=longHands?[19,28,35][i]:[19,113,202][i]
  group.setAttribute('transform','rotate('+a[i]+')')
  // Each glyph runs from the rim toward the hub, including below the horizontal.
  if(hands[i].key===v)return
  hands[i].key=v
- const gap=weight+5
+ const gap=weight+(longHands?[9,11,10][i]:5)
  const height=(end-start-weight-gap*(v.length-1))/v.length
- const w=longHands?[42,25,12][i]:Math.min(height*.56,width-weight)
+ // Each inner pair of rails clears the preceding pair by 1.25 units per side.
+ const w=longHands?[38,22,10.5][i]:Math.min(height*.56,width-weight)
  number.setAttribute('transform','translate('+(-w/2)+' '+(-end+weight/2)+')')
  digits.forEach((path,k)=>{
    path.setAttribute('d',v[k]?glyph(v[k],w,height,weight):'')
