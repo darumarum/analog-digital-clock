@@ -52,12 +52,10 @@ const hands=['ink','m','s'].map((color,i)=>{
  const group=add(dial,'g',{fill:'var(--'+color+')'})
  const weight=longHands?[7,4.8,3.2][i]:[6,4.5,3.5][i]
  const number=add(group,'g',{})
- const digits=[0,1].map(()=>add(number,'path',longHands&&i?{
-   stroke:'var(--paper)','stroke-width':i===1?2.8:2.2,'stroke-linejoin':'round','paint-order':'stroke fill'
- }:{}))
+ const digits=[0,1].map(()=>add(number,'path',{}))
  return {group,weight,number,digits,end:longHands?[135,207,276][i]:[101,190,276][i],width:[44,32,24][i]}
 })
-if(longHands||classic)add(dial,'circle',{r:classic?11:8,fill:'var(--ink)'})
+if(longHands||classic)add(dial,'circle',{r:classic?11:6,fill:'var(--ink)'})
 if(classic)add(dial,'circle',{r:4,fill:'var(--paper)'})
 function draw(d){
  const h=d.getHours(),m=d.getMinutes(),s=d.getSeconds()
