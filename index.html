@@ -4,22 +4,16 @@
 *{box-sizing:border-box}
 body{--paper:#f7f6f0;--ink:#191a1a;--m:#244df4;--s:#f04420;--weak:#999992;--line:#d6d6ce;margin:0;background:var(--paper);color:var(--ink);font-family:Arial,sans-serif;display:grid;grid-template-rows:1fr;height:100dvh;padding:clamp(16px,3vw,42px);gap:10px}
 body.dark{--paper:#171819;--ink:#f5f4ed;--m:#799aff;--s:#ff6946;--weak:#868684;--line:#434343}
-header,nav,strong{display:flex;align-items:center}
-header{position:absolute;inset:clamp(16px,3vw,42px) clamp(16px,3vw,42px) auto;justify-content:space-between;z-index:1}
-strong{font-size:17px;letter-spacing:.08em;gap:11px;font-weight:900}
-nav{gap:10px}
+#theme{position:absolute;top:16px;right:16px;z-index:1}
 button{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);background:none;color:inherit;border-radius:50%;cursor:pointer}
 button:hover{border-color:currentColor}
 button svg{width:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 main{display:grid;place-items:center;min-height:0;container-type:size}
 #dial{width:min(100cqw,100cqh);display:block;overflow:visible}
-@media(max-width:520px){body{padding:15px}strong{font-size:14px}}
-@media(max-aspect-ratio:1.35){main{margin-block:48px}}
-@media(max-height:480px) and (orientation:landscape){strong{font-size:0}nav{flex-direction:column}header{align-items:flex-start}main{margin:0 50px}}
+@media(max-width:520px){body{padding:15px}}
+@media(max-height:480px) and (max-aspect-ratio:1.35){main{margin-block:42px}}
 </style></head><body>
-<header><strong><svg width="30" height="30" viewBox="-16 -16 32 32" id="mark"></svg>NUMERAL</strong>
-<nav><button id="theme" title="明暗を切り替え" aria-label="明暗を切り替え"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" stroke="none" d="M12 3a9 9 0 0 0 0 18Z"/></svg></button>
-<button id="full" title="全画面表示" aria-label="全画面表示"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button></nav></header>
+<button id="theme" title="明暗を切り替え" aria-label="明暗を切り替え"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" stroke="none" d="M12 3a9 9 0 0 0 0 18Z"/></svg></button>
 <main><svg id="dial" viewBox="-320 -320 640 640" role="img" aria-label="数字時計"></svg></main>
 <script>
 const $=id=>document.getElementById(id),dial=$('dial'),pad=n=>String(n).padStart(2,'0')
@@ -31,31 +25,24 @@ function add(parent,tag,attrs){
 for(let i=0;i<60;i++){
  const major=i%5===0
  add(dial,'path',{d:'M0 -310V'+(major?-284:-299),stroke:major?'var(--ink)':'var(--weak)','stroke-width':major?5:1.8,transform:'rotate('+i*6+')'})
- if(major)add($('mark'),'path',{d:'M0 -15V-5',stroke:i===5?'var(--s)':'currentColor','stroke-width':3.4,transform:'rotate('+i*6+')'})
 }
-// Draw centerlines in dial units. Only the straight runs grow with the hand.
-function glyph(n,w,h){
- const r=w/2,m=h*.49,b=h-r,t=m-r,u=m+r
- const cap='M0 '+r+'a'+r+' '+r+' 0 0 1 '+w+' 0'
- const bowl='V'+b+'a'+r+' '+r+' 0 0 1 '+(-w)+' 0'
- const loop=(top,bot)=>'M0 '+(top+r)+'a'+r+' '+r+' 0 0 1 '+w+' 0V'+(bot-r)+'a'+r+' '+r+' 0 0 1 '+(-w)+' 0Z'
- switch(n){
- case '0':return loop(0,h)
- case '1':return 'M0 '+(r*.84)+'L'+(w*.55)+' 0V'+h+'M0 '+h+'H'+w
- case '2':return cap+'V'+(r+(h-2*r)*.17)+'C'+w+' '+m+' 0 '+m+' 0 '+(b-(h-2*r)*.17)+'V'+h+'H'+w
- case '3':return cap+'V'+t+'Q'+w+' '+m+' '+r+' '+m+'Q'+w+' '+m+' '+w+' '+u+bowl
- case '4':return 'M'+(w*.79)+' '+h+'V0L0 '+(h*.67)+'H'+w
- case '5':return 'M'+w+' 0H0V'+m+'Q'+w+' '+(m-r*.68)+' '+w+' '+u+bowl
- case '6':return cap+'M0 '+r+'V'+b+loop(m,h)
- case '7':return 'M0 0H'+w+'L'+(w*.16)+' '+h
- case '8':return loop(0,m)+loop(m,h)
- case '9':return loop(0,m)+'M'+w+' '+r+bowl
+// Seven-segment numerals. Coordinates follow the hand from tip to hub.
+function glyph(n,w,h,weight){
+ const on=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'][n]
+ const r=weight/2,m=h/2,gap=weight*.19
+ const bar=(x,y,length,vertical)=>{
+  const a=gap,b=length-gap
+  return [[a,0],[a+r,-r],[b-r,-r],[b,0],[b-r,r],[a+r,r]].map(([u,v],i)=>(i?'L':'M')+(x+(vertical?v:u))+' '+(y+(vertical?u:v))).join('')+'Z'
  }
+ const right=n==='1'?w/2:w
+ const top=on.includes('a')?0:-r-gap,bottom=on.includes('d')?h:h+r+gap
+ const segments={a:bar(0,0,w),b:bar(right,top,m-top,true),c:bar(right,m,bottom-m,true),d:bar(0,h,w),e:bar(0,m,m,true),f:bar(0,top,m-top,true),g:bar(0,m,w)}
+ return [...on].map(k=>segments[k]).join('')
 }
 const hands=['ink','m','s'].map((color,i)=>{
- const group=add(dial,'g',{fill:'none',stroke:'var(--'+color+')','stroke-linecap':'round','stroke-linejoin':'round'})
+ const group=add(dial,'g',{fill:'var(--'+color+')'})
  const weight=[8,5,3.5][i]
- const number=add(group,'g',{'stroke-width':weight})
+ const number=add(group,'g',{})
  const digits=[0,1].map(()=>add(number,'path',{}))
  return {group,weight,number,digits,end:[123,207,276][i],width:[44,32,24][i]}
 })
@@ -69,25 +56,17 @@ function draw(d){
  const values=[String(h%12||12),pad(m),pad(s)]
  hands.forEach(({group,weight,number,digits,end,width},i)=>{
  const v=values[i]
- let start=19
- for(let j=0;j<i;j++){
- const diff=Math.abs((a[i]-a[j]+540)%360-180)*Math.PI/180
- const r=hands[j].width/2
- const clearance=diff<.001?Infinity:(r+width/2*Math.cos(diff)+5)/Math.sin(diff)
- const limit=diff<Math.PI/2?Math.min(hands[j].end*Math.cos(diff)+r*Math.sin(diff)+7,clearance):Math.max(0,r*Math.sin(diff)+19*Math.cos(diff)+5)
- start=Math.max(start,limit)
- }
+ const start=19
  group.setAttribute('transform','rotate('+a[i]+')')
  // Each glyph runs from the rim toward the hub, including below the horizontal.
- const key=v+'-'+start.toFixed(3)
- if(hands[i].key===key)return
- hands[i].key=key
+ if(hands[i].key===v)return
+ hands[i].key=v
  const gap=weight+5
  const height=(end-start-weight-gap*(v.length-1))/v.length
  const w=Math.min(height*.47,width-weight)
  number.setAttribute('transform','translate('+(-w/2)+' '+(-end+weight/2)+')')
  digits.forEach((path,k)=>{
-   path.setAttribute('d',v[k]?glyph(v[k],w,height):'')
+   path.setAttribute('d',v[k]?glyph(v[k],w,height,weight):'')
    path.setAttribute('transform','translate(0 '+((height+gap)*k)+')')
  })
  })
@@ -100,6 +79,4 @@ function tick(){draw(new Date());requestAnimationFrame(tick)}
 
 tick()
 $('theme').onclick=()=>document.body.classList.toggle('dark')
-if(!document.fullscreenEnabled)$('full').remove()
-else $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 </script></body></html>
