@@ -38,7 +38,7 @@ for(let i=0;i<60;i++){
 // Seven-segment numerals. Coordinates follow the hand from tip to hub.
 function glyph(n,w,h,weight,offset=0){
  const on=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'][n]
- const r=weight/2,m=h/2+offset,gap=longHands?1.05:weight*.19
+ const r=weight/2,m=h/2+offset,gap=longHands?0.7875:weight*.19
  const bar=(x,y,length,vertical)=>{
   const a=gap,b=length-gap
   return [[a,0],[a+r,-r],[b-r,-r],[b,0],[b-r,r],[a+r,r]].map(([u,v],i)=>(i?'L':'M')+(x+(vertical?v:u))+' '+(y+(vertical?u:v))).join('')+'Z'
@@ -50,7 +50,7 @@ function glyph(n,w,h,weight,offset=0){
 }
 const hands=['ink','m','s'].map((color,i)=>{
  const group=add(dial,'g',{fill:'var(--'+color+')'})
- const weight=longHands?[10,7.4,4][i]:[6,4.5,3.5][i]
+ const weight=longHands?[7.5,5.55,3][i]:[6,4.5,3.5][i]
  const number=add(group,'g',{})
  const digits=[0,1].map(()=>add(number,'path',{}))
  return {group,weight,number,digits,end:[101,190,276][i],width:[44,32,24][i]}
@@ -86,9 +86,9 @@ function draw(d){
  hands[i].key=v
  if(longHands){
    // Both digits use the same two centers on every hand.
-   const w=[37.2,54.6,66][i]
-   const height=56+w
-   const middle=[-9,-.3,5.4][i]
+   const w=[27.9,40.95,49.5][i]
+   const height=73.5+w
+   const middle=[-6.75,-.225,4.05][i]
    digits.forEach((path,k)=>{
      const center=k===0?218:86
      path.setAttribute('d',glyph(v[k],w,height,weight,middle))
