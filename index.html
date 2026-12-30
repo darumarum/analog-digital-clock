@@ -22,7 +22,14 @@ function add(parent,tag,attrs){
  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v)
  parent.append(el);return el
 }
-for(let i=0;i<60;i++){
+const mode=new URLSearchParams(location.search).get('mode')
+const classic=mode==='classic'
+if(!classic){
+ $('theme').style.display='none'
+ document.body.addEventListener('click',()=>document.body.classList.toggle('dark'))
+ document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='d'&&!e.repeat)document.body.classList.toggle('dark')})
+}
+if(classic)for(let i=0;i<60;i++){
  const major=i%5===0
  add(dial,'path',{d:'M0 -310V'+(major?-284:-299),stroke:major?'var(--ink)':'var(--weak)','stroke-width':major?5:1.8,transform:'rotate('+i*6+')'})
 }
@@ -46,8 +53,8 @@ const hands=['ink','m','s'].map((color,i)=>{
  const digits=[0,1].map(()=>add(number,'path',{}))
  return {group,weight,number,digits,end:[101,190,276][i],width:[44,32,24][i]}
 })
-add(dial,'circle',{r:11,fill:'var(--ink)'})
-add(dial,'circle',{r:4,fill:'var(--paper)'})
+if(classic)add(dial,'circle',{r:11,fill:'var(--ink)'})
+if(classic)add(dial,'circle',{r:4,fill:'var(--paper)'})
 function draw(d){
  const h=d.getHours(),m=d.getMinutes(),s=d.getSeconds()
  const seconds=s+d.getMilliseconds()/1000
@@ -56,6 +63,20 @@ function draw(d){
  const values=[String(h%12||12),pad(m),pad(s)]
  hands.forEach(({group,weight,number,digits,end,width},i)=>{
  const v=values[i]
+ if(!classic){
+   const radius=[83,180,269][i]
+   const angle=a[i]*Math.PI/180
+   const x=radius*Math.sin(angle),y=-radius*Math.cos(angle)
+   group.setAttribute('transform','translate('+x+' '+y+') rotate('+(mode==='upright'?0:a[i])+')')
+   if(hands[i].key===v)return
+   hands[i].key=v
+   const h=[56,46,36][i],w=h*.55,stroke=[7,5.5,4][i],step=w+stroke+5
+   digits.forEach((path,k)=>{
+     path.setAttribute('d',v[k]?glyph(v[k],w,h,stroke):'')
+     path.setAttribute('transform','translate('+((k-(v.length-1)/2)*step-w/2)+' '+(-h/2)+')')
+   })
+   return
+ }
  const start=[19,113,202][i]
  group.setAttribute('transform','rotate('+a[i]+')')
  // Each glyph runs from the rim toward the hub, including below the horizontal.
