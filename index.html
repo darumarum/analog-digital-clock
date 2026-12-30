@@ -29,7 +29,7 @@ if(!classic){
  document.body.addEventListener('click',()=>document.body.classList.toggle('dark'))
  document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='d'&&!e.repeat)document.body.classList.toggle('dark')})
 }
-if(classic)for(let i=0;i<60;i++){
+for(let i=0;i<60;i++){
  const major=i%5===0
  add(dial,'path',{d:'M0 -310V'+(major?-284:-299),stroke:major?'var(--ink)':'var(--weak)','stroke-width':major?5:1.8,transform:'rotate('+i*6+')'})
 }
@@ -64,10 +64,10 @@ function draw(d){
  hands.forEach(({group,weight,number,digits,end,width},i)=>{
  const v=values[i]
  if(!classic){
-   const radius=[83,180,269][i]
+   const radius=[70,165,246][i]
    const angle=a[i]*Math.PI/180
    const x=radius*Math.sin(angle),y=-radius*Math.cos(angle)
-   group.setAttribute('transform','translate('+x+' '+y+') rotate('+(mode==='upright'?0:a[i])+')')
+   group.setAttribute('transform','translate('+x+' '+y+') rotate('+(mode==='radial'?a[i]:0)+')')
    if(hands[i].key===v)return
    hands[i].key=v
    const h=[56,46,36][i],w=h*.55,stroke=[7,5.5,4][i],step=w+stroke+5
